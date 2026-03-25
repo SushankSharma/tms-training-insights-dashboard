@@ -210,12 +210,216 @@ if selected_duty_codes:
     insights_chart = duty_filtered_df.groupby(
         ["trainingCourseCode [Curriculum]",
          "componentName [Lesson]"]).size().reset_index(name="Count")
-    fig = px.bar(insights_chart,
-                 x="trainingCourseCode [Curriculum]",
-                 y="Count",
-                 color="componentName [Lesson]",
-                 title="Lesson Distribution")
-    st.plotly_chart(fig, use_container_width=True)
+    col_bar, col_pie = st.columns(2)
+    with col_bar:
+        fig = px.bar(insights_chart,
+                     x="trainingCourseCode [Curriculum]",
+                     y="Count",
+                     color="componentName [Lesson]",
+                     title="Lesson Distribution (Bar)")
+        st.plotly_chart(fig, use_container_width=True)
+    with col_pie:
+        pie_fig = px.pie(insights_chart,
+                         names="componentName [Lesson]",
+                         values="Count",
+                         title="Lesson Distribution (Pie)")
+        st.plotly_chart(pie_fig, use_container_width=True)
+
+    st.subheader("Download Filtered Data")
+    duty_display_columns = [
+        col for col in duty_filtered_df.columns if col != "sessionId"
+    ]
+    duty_buffer = BytesIO()
+    with pd.ExcelWriter(duty_buffer, engine="xlsxwriter") as writer:
+        duty_filtered_df[duty_display_columns].to_excel(writer,
+                                                        index=False,
+                                                        sheet_name="Duty Code Filter")
+    csv_data = duty_filtered_df[duty_display_columns].to_csv(index=False).encode("utf-8")
+    dl_col1, dl_col2 = st.columns(2)
+    with dl_col1:
+        st.download_button(
+            label="Download as Excel",
+            data=duty_buffer.getvalue(),
+            file_name="duty_code_filtered_results.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            key="duty_excel_download")
+    with dl_col2:
+        st.download_button(
+            label="Download as CSV",
+            data=csv_data,
+            file_name="duty_code_filtered_results.csv",
+            mime="text/csv",
+            key="duty_csv_download")
+
+# Filtered by Instructor
+st.header("Filtered by Instructor")
+selected_instructors = st.multiselect(
+    "Select Instructor(s)",
+    sorted(merged_df["instructor"].dropna().unique()),
+    help="Filter results based on selected instructors.")
+
+if selected_instructors:
+    instr_filtered_df = merged_df[merged_df["instructor"].isin(
+        selected_instructors)]
+
+    st.markdown("<div class='flex-container'>", unsafe_allow_html=True)
+    instr_start_date = st.date_input("Start Date",
+                                     value=instr_filtered_df["date"].min(),
+                                     key="instr_start_date")
+    instr_end_date = st.date_input("End Date",
+                                   value=instr_filtered_df["date"].max(),
+                                   key="instr_end_date")
+    instr_search_text = st.text_input("Search",
+                                      placeholder="Search across all columns...",
+                                      key="instr_search_text")
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    instr_filtered_df = instr_filtered_df[
+        (instr_filtered_df["date"] >= pd.Timestamp(instr_start_date))
+        & (instr_filtered_df["date"] <= pd.Timestamp(instr_end_date))]
+    if instr_search_text:
+        instr_filtered_df = instr_filtered_df[instr_filtered_df.apply(
+            lambda row: row.astype(str).str.contains(instr_search_text,
+                                                     case=False).any(),
+            axis=1)]
+
+    st.subheader("Filtered Results by Instructor")
+    instr_display_columns = [
+        col for col in instr_filtered_df.columns if col != "sessionId"
+    ]
+    gb = GridOptionsBuilder.from_dataframe(instr_filtered_df[instr_display_columns])
+    gb.configure_default_column(sortable=True, filterable=True, resizable=True)
+    AgGrid(instr_filtered_df[instr_display_columns],
+           gridOptions=gb.build(),
+           height=300,
+           theme="streamlit")
+
+    st.subheader("Sessions by Curriculum for Selected Instructor(s)")
+    instr_chart = instr_filtered_df.groupby(
+        ["trainingCourseCode [Curriculum]",
+         "componentName [Lesson]"]).size().reset_index(name="Count")
+    col_bar2, col_pie2 = st.columns(2)
+    with col_bar2:
+        instr_bar = px.bar(instr_chart,
+                           x="trainingCourseCode [Curriculum]",
+                           y="Count",
+                           color="componentName [Lesson]",
+                           title="Lesson Distribution by Instructor (Bar)")
+        st.plotly_chart(instr_bar, use_container_width=True)
+    with col_pie2:
+        instr_pie = px.pie(instr_chart,
+                           names="componentName [Lesson]",
+                           values="Count",
+                           title="Lesson Distribution by Instructor (Pie)")
+        st.plotly_chart(instr_pie, use_container_width=True)
+
+    st.subheader("Download Filtered Data")
+    instr_buffer = BytesIO()
+    with pd.ExcelWriter(instr_buffer, engine="xlsxwriter") as writer:
+        instr_filtered_df[instr_display_columns].to_excel(writer,
+                                                          index=False,
+                                                          sheet_name="Instructor Filter")
+    instr_csv = instr_filtered_df[instr_display_columns].to_csv(index=False).encode("utf-8")
+    dl_col3, dl_col4 = st.columns(2)
+    with dl_col3:
+        st.download_button(
+            label="Download as Excel",
+            data=instr_buffer.getvalue(),
+            file_name="instructor_filtered_results.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            key="instr_excel_download")
+    with dl_col4:
+        st.download_button(
+            label="Download as CSV",
+            data=instr_csv,
+            file_name="instructor_filtered_results.csv",
+            mime="text/csv",
+            key="instr_csv_download")
+
+# Filtered by Trainee
+st.header("Filtered by Trainee")
+selected_trainees = st.multiselect(
+    "Select Trainee(s)",
+    sorted(merged_df["trainee"].dropna().unique()),
+    help="Filter results based on selected trainees.")
+
+if selected_trainees:
+    trainee_filtered_df = merged_df[merged_df["trainee"].isin(
+        selected_trainees)]
+
+    st.markdown("<div class='flex-container'>", unsafe_allow_html=True)
+    trainee_start_date = st.date_input("Start Date",
+                                       value=trainee_filtered_df["date"].min(),
+                                       key="trainee_start_date")
+    trainee_end_date = st.date_input("End Date",
+                                     value=trainee_filtered_df["date"].max(),
+                                     key="trainee_end_date")
+    trainee_search_text = st.text_input("Search",
+                                        placeholder="Search across all columns...",
+                                        key="trainee_search_text")
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    trainee_filtered_df = trainee_filtered_df[
+        (trainee_filtered_df["date"] >= pd.Timestamp(trainee_start_date))
+        & (trainee_filtered_df["date"] <= pd.Timestamp(trainee_end_date))]
+    if trainee_search_text:
+        trainee_filtered_df = trainee_filtered_df[trainee_filtered_df.apply(
+            lambda row: row.astype(str).str.contains(trainee_search_text,
+                                                     case=False).any(),
+            axis=1)]
+
+    st.subheader("Filtered Results by Trainee")
+    trainee_display_columns = [
+        col for col in trainee_filtered_df.columns if col != "sessionId"
+    ]
+    gb = GridOptionsBuilder.from_dataframe(trainee_filtered_df[trainee_display_columns])
+    gb.configure_default_column(sortable=True, filterable=True, resizable=True)
+    AgGrid(trainee_filtered_df[trainee_display_columns],
+           gridOptions=gb.build(),
+           height=300,
+           theme="streamlit")
+
+    st.subheader("Sessions by Curriculum for Selected Trainee(s)")
+    trainee_chart = trainee_filtered_df.groupby(
+        ["trainingCourseCode [Curriculum]",
+         "componentName [Lesson]"]).size().reset_index(name="Count")
+    col_bar3, col_pie3 = st.columns(2)
+    with col_bar3:
+        trainee_bar = px.bar(trainee_chart,
+                             x="trainingCourseCode [Curriculum]",
+                             y="Count",
+                             color="componentName [Lesson]",
+                             title="Lesson Distribution by Trainee (Bar)")
+        st.plotly_chart(trainee_bar, use_container_width=True)
+    with col_pie3:
+        trainee_pie = px.pie(trainee_chart,
+                             names="componentName [Lesson]",
+                             values="Count",
+                             title="Lesson Distribution by Trainee (Pie)")
+        st.plotly_chart(trainee_pie, use_container_width=True)
+
+    st.subheader("Download Filtered Data")
+    trainee_buffer = BytesIO()
+    with pd.ExcelWriter(trainee_buffer, engine="xlsxwriter") as writer:
+        trainee_filtered_df[trainee_display_columns].to_excel(writer,
+                                                              index=False,
+                                                              sheet_name="Trainee Filter")
+    trainee_csv = trainee_filtered_df[trainee_display_columns].to_csv(index=False).encode("utf-8")
+    dl_col5, dl_col6 = st.columns(2)
+    with dl_col5:
+        st.download_button(
+            label="Download as Excel",
+            data=trainee_buffer.getvalue(),
+            file_name="trainee_filtered_results.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            key="trainee_excel_download")
+    with dl_col6:
+        st.download_button(
+            label="Download as CSV",
+            data=trainee_csv,
+            file_name="trainee_filtered_results.csv",
+            mime="text/csv",
+            key="trainee_csv_download")
 
 # Curriculum and Lesson Insights
 st.header("Curriculum and Lesson Insights")
@@ -277,12 +481,20 @@ if selected_courses:
         distribution_chart = final_filtered_df.groupby(
             ["trainingCourseCode [Curriculum]",
              "componentName [Lesson]"]).size().reset_index(name="Count")
-        distribution_fig = px.treemap(
-            distribution_chart,
-            path=["trainingCourseCode [Curriculum]", "componentName [Lesson]"],
-            values="Count",
-            title="Lesson Distribution by Curriculum")
-        st.plotly_chart(distribution_fig, use_container_width=True)
+        col_tree, col_pie4 = st.columns(2)
+        with col_tree:
+            distribution_fig = px.treemap(
+                distribution_chart,
+                path=["trainingCourseCode [Curriculum]", "componentName [Lesson]"],
+                values="Count",
+                title="Lesson Distribution by Curriculum (Treemap)")
+            st.plotly_chart(distribution_fig, use_container_width=True)
+        with col_pie4:
+            curriculum_pie = px.pie(distribution_chart,
+                                    names="componentName [Lesson]",
+                                    values="Count",
+                                    title="Lesson Distribution by Curriculum (Pie)")
+            st.plotly_chart(curriculum_pie, use_container_width=True)
 
         # Download filtered data
         st.subheader("Download Filtered Data")
@@ -291,10 +503,19 @@ if selected_courses:
             final_filtered_df.to_excel(writer,
                                        index=False,
                                        sheet_name="Filtered Data")
-        st.download_button(
-            label="Download Filtered Results",
-            data=buffer.getvalue(),
-            file_name="filtered_results.xlsx",
-            mime=
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        )
+        csv_export = final_filtered_df.to_csv(index=False).encode("utf-8")
+        dl_col7, dl_col8 = st.columns(2)
+        with dl_col7:
+            st.download_button(
+                label="Download as Excel",
+                data=buffer.getvalue(),
+                file_name="filtered_results.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="curriculum_excel_download")
+        with dl_col8:
+            st.download_button(
+                label="Download as CSV",
+                data=csv_export,
+                file_name="filtered_results.csv",
+                mime="text/csv",
+                key="curriculum_csv_download")
