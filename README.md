@@ -20,6 +20,28 @@ Aviation regulatory bodies (like the DGCA/EASA) mandate strict tracking of pilot
 
 ---
 
+## 🏢 Business Context & End-to-End Process
+
+### The "As-Is" Process (Pain Points)
+Aviation regulatory bodies (like the DGCA/EASA) mandate strict tracking of pilot and crew training sessions. Operations teams traditionally receive complex, deeply nested JSON payloads from training vendors.
+* **The Bottleneck:** Manual extraction of this data into Excel for compliance audits is error-prone, time-consuming, and lacks real-time visibility.
+* **Data Quality Risks:** Missing instructor emails or malformed date strings in the raw JSON frequently break downstream reporting.
+
+### The "To-Be" Process (The Solution)
+An automated, lightweight ETL pipeline that parses JSON, enforces data quality rules, models the data relationally, and provides a dashboard for real-time utilization tracking and audit readiness.
+
+```mermaid
+graph LR
+    A[Raw Nested JSON API] -->|Ingest & Parse| B(Python/Pandas ETL)
+    B -->|Data Quality Checks| C{Validation Layer}
+    C -->|Cleaned Data| D[Relational Star Schema]
+    D -->|Fact: Sessions| E(Streamlit Dashboard)
+    D -->|Dim: Instructors| E
+    D -->|Dim: Trainees| E
+    E -->|Actionable Insights| F[Ops Managers & Auditors]
+```
+---
+
 ## 🛠️ Key Features (Business Capabilities)
 
 ### 1. Automated Data Ingestion & Normalization
@@ -73,3 +95,4 @@ To ensure downstream reporting reliability, the application implements a lightwe
    ```bash
    git clone https://github.com/SushankSharma/tms-training-insights-dashboard.git
    cd tms-training-insights-dashboard
+
