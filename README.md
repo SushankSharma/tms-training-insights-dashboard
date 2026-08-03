@@ -1,98 +1,334 @@
+<div align="center">
+
 # ✈️ TMS Training Insights Dashboard
-> **Operational Intelligence & Compliance Tracking for Aviation Training Programs**
 
-![Python](https://img.shields.io/badge/Python-3.9%2B-blue?logo=python)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
-![Pandas](https://img.shields.io/badge/Pandas-150458?logo=pandas&logoColor=white)
-![Plotly](https://img.shields.io/badge/Plotly-3F4F75?logo=plotly)
+### Aviation Training Analytics • Data Quality • Operational Reporting
 
-## 📊 Executive Summary
-The **TMS Training Insights Dashboard** is a self-service analytics tool designed for aviation operations managers and compliance officers. It ingests raw, nested JSON data from a Training Management System (TMS) API, normalizes it into a relational data model, and visualizes simulator (SIM) and ground (GRD) training utilization. 
+A Python-based analytics dashboard that transforms nested training data into clean, structured datasets and interactive operational insights.
 
-This project demonstrates my ability to **bridge the gap between raw engineering data and business intelligence**, specifically focusing on data quality validation, relational data modeling, and stakeholder-driven UI/UX.
+<br>
+
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python\&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit\&logoColor=white)](https://streamlit.io/)
+[![Pandas](https://img.shields.io/badge/Pandas-Data%20Processing-150458?logo=pandas\&logoColor=white)](https://pandas.pydata.org/)
+[![Plotly](https://img.shields.io/badge/Plotly-Visualization-3F4F75?logo=plotly\&logoColor=white)](https://plotly.com/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+<br>
+
+[Overview](#-overview) •
+[How It Works](#-how-it-works) •
+[Features](#-key-features) •
+[Run Locally](#-run-locally) •
+[Roadmap](#-roadmap)
+
+</div>
 
 ---
 
-## 🏢 Business Context & Problem Statement
-Aviation regulatory bodies (like the DGCA/EASA) mandate strict tracking of pilot and crew training sessions. Operations teams often receive complex, nested JSON payloads from training vendors. 
-* **The Problem:** Manual extraction of this data into Excel for compliance audits is error-prone and time-consuming.
-* **The Solution:** An automated pipeline that parses JSON, ensures data integrity, and provides a dashboard for real-time utilization tracking, instructor workload analysis, and trainee compliance.
+> [!IMPORTANT]
+> **Portfolio & Confidentiality Notice**
+>
+> This is a portfolio project built using **synthetic demo data and generalized aviation-training concepts**.
+>
+> It does not contain production data, employee information, proprietary source code, internal documentation, credentials, confidential business rules, or production-system access from any current or former employer or client.
 
 ---
 
-## 🏢 Business Context & End-to-End Process
+## 📌 Overview
 
-### The "As-Is" Process (Pain Points)
-Aviation regulatory bodies (like the DGCA/EASA) mandate strict tracking of pilot and crew training sessions. Operations teams traditionally receive complex, deeply nested JSON payloads from training vendors.
-* **The Bottleneck:** Manual extraction of this data into Excel for compliance audits is error-prone, time-consuming, and lacks real-time visibility.
-* **Data Quality Risks:** Missing instructor emails or malformed date strings in the raw JSON frequently break downstream reporting.
+Training-management data can contain sessions, programs, instructors, trainees, dates, timings, and other details inside nested JSON structures.
 
-### The "To-Be" Process (The Solution)
-An automated, lightweight ETL pipeline that parses JSON, enforces data quality rules, models the data relationally, and provides a dashboard for real-time utilization tracking and audit readiness.
+Turning that raw data into usable reports often requires repeated cleaning, restructuring, and spreadsheet work.
+
+**TMS Training Insights Dashboard** simplifies that process by:
+
+* Loading nested training JSON data
+* Cleaning and validating records
+* Separating data into structured datasets
+* Calculating operational KPIs
+* Providing interactive filters and charts
+* Exporting filtered results to Excel
+
+The goal is simple:
+
+> **Raw training data → clean information → useful operational insights**
+
+---
+
+## 🎯 Problem & Solution
+
+| Problem                                           | Solution                            |
+| :------------------------------------------------ | :---------------------------------- |
+| Nested JSON is difficult to review directly       | Convert it into structured tables   |
+| Missing or inconsistent values affect reporting   | Apply validation and fallback rules |
+| Manual spreadsheet preparation takes time         | Automate data preparation           |
+| Training activity is difficult to explore quickly | Provide KPIs, filters, and charts   |
+| Teams may still need offline reports              | Export filtered data to Excel       |
+
+---
+
+## 🔄 How It Works
 
 ```mermaid
-graph LR
-    A[Raw Nested JSON API] -->|Ingest & Parse| B(Python/Pandas ETL)
-    B -->|Data Quality Checks| C{Validation Layer}
-    C -->|Cleaned Data| D[Relational Star Schema]
-    D -->|Fact: Sessions| E(Streamlit Dashboard)
-    D -->|Dim: Instructors| E
-    D -->|Dim: Trainees| E
-    E -->|Actionable Insights| F[Ops Managers & Auditors]
+flowchart LR
+    A[Synthetic Training JSON]
+    --> B[Python + Pandas]
+
+    B --> C[Clean & Validate]
+
+    C --> D[Structured Datasets]
+
+    D --> E[Streamlit Dashboard]
+
+    E --> F[KPIs & Charts]
+    E --> G[Filters & Search]
+    E --> H[Excel Export]
 ```
----
 
-## 🛠️ Key Features (Business Capabilities)
+### Processing Flow
 
-### 1. Automated Data Ingestion & Normalization
-* Parses multiple asynchronous JSON API responses (e.g., monthly batch files).
-* **Data Modeling:** Flattens nested JSON arrays into three core relational entities: `Sessions` (Fact), `Instructors` (Dimension), and `Trainees` (Dimension), merging them on a primary `sessionId`.
-
-### 2. Top-Level KPI Tracking
-Calculates and displays 8 core operational metrics at a glance:
-* Total Active Curriculums & Lessons
-* Total Unique Trainers & Trainees
-* **Top Utilization:** Identifies the highest-utilized Trainer and Trainee by session count.
-
-### 3. Dynamic Filtering & Deep-Dive (User Stories)
-* **As an Ops Manager**, I can filter sessions by *Trainee Duty Codes* to monitor specific crew cohorts.
-* **As a Compliance Auditor**, I can filter by specific *Curriculums* and *Lessons* to verify if mandatory modules were completed.
-* **As a Data Analyst**, I can use global search and date-range pickers to isolate specific training anomalies.
-
-### 4. Interactive Data Grids & Export
-* Integrates `streamlit-aggrid` for Excel-like sorting, filtering, and resizing directly in the browser.
-* Allows stakeholders to download the filtered, normalized dataset as an `.xlsx` file for offline regulatory reporting.
+```text
+Load Data
+   ↓
+Validate Records
+   ↓
+Clean & Transform
+   ↓
+Structure Datasets
+   ↓
+Calculate Metrics
+   ↓
+Explore Dashboard
+   ↓
+Export Results
+```
 
 ---
 
-## 🏗️ Data Architecture & Modeling
-To ensure downstream reporting reliability, the application implements a lightweight ETL process:
+## 🗃️ Data Model
 
-| Entity | Type | Description |
-| :--- | :--- | :--- |
-| **Sessions** | Fact Table | Contains transactional data: `sessionId`, `date`, `startTime`, `endTime`, `curriculum`, `lesson`. |
-| **Instructors** | Dimension | Contains trainer attributes: `name`, `staffNumber`, `email`, `dutyCode`. |
-| **Trainees** | Dimension | Contains trainee attributes: `name`, `staffNumber`, `email`, `dutyCode`. |
+The application separates nested training records into three main datasets:
 
-**Data Quality Checks Implemented:**
-* Handled missing emails gracefully (`N/A` fallback).
-* Standardized datetime formats (`%d/%m/%Y`) with `errors="coerce"` to prevent pipeline crashes on malformed date strings.
-* Sorted merged datasets chronologically to ensure accurate time-series filtering.
+| Dataset         | Contains                                           |
+| :-------------- | :------------------------------------------------- |
+| **Sessions**    | Date, time, program, module, and session details   |
+| **Instructors** | Instructor information linked to training sessions |
+| **Trainees**    | Trainee information linked to training sessions    |
 
----
+A shared synthetic session identifier maintains the relationship between the datasets.
 
-## ⚙️ Tech Stack
-* **Frontend & App Logic:** Streamlit
-* **Data Processing:** Pandas, JSON
-* **Visualization:** Plotly Express, Streamlit-AgGrid
-* **Export Engine:** `xlsxwriter`
+This approach avoids storing everything in one repeated, difficult-to-analyse table.
 
 ---
 
-## 🚀 Local Setup & Installation
+## ✨ Key Features
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/SushankSharma/tms-training-insights-dashboard.git
-   cd tms-training-insights-dashboard
+### 📥 Data Processing
 
+* Loads nested JSON training records
+* Extracts session, instructor, and trainee information
+* Handles multiple records in a single dataset
+* Converts data into analysis-ready tables
+
+### ✅ Data Quality
+
+* Handles missing values safely
+* Standardizes date formats
+* Detects invalid dates
+* Maintains consistent field formatting
+* Sorts training activity chronologically
+
+### 📊 Operational KPIs
+
+The dashboard can surface metrics such as:
+
+* Total training sessions
+* Active training programs
+* Active modules
+* Unique instructors
+* Unique trainees
+* Instructor session frequency
+* Trainee session frequency
+
+### 🔎 Interactive Analysis
+
+Users can explore data using:
+
+* Date filters
+* Training-program filters
+* Module filters
+* Instructor filters
+* Trainee filters
+* Search
+* Interactive tables
+
+### 📈 Visualizations
+
+Plotly is used for interactive views of:
+
+* Training activity over time
+* Program distribution
+* Module activity
+* Instructor workload
+* Trainee participation
+
+### 📤 Excel Export
+
+Filtered datasets can be downloaded as `.xlsx` files for:
+
+* Further analysis
+* Operational review
+* Management reporting
+* Compliance preparation
+
+---
+
+## 🛠️ Tech Stack
+
+| Technology           | Use                              |
+| :------------------- | :------------------------------- |
+| **Python**           | Application and processing logic |
+| **Pandas**           | Data cleaning and transformation |
+| **Streamlit**        | Interactive dashboard            |
+| **Plotly**           | Data visualization               |
+| **Streamlit-AgGrid** | Interactive data tables          |
+| **XlsxWriter**       | Excel export                     |
+| **Git / GitHub**     | Version control                  |
+
+---
+
+## 🚀 Run Locally
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/SushankSharma/tms-training-insights-dashboard.git
+cd tms-training-insights-dashboard
+```
+
+### 2. Create a virtual environment
+
+**Windows**
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Start the dashboard
+
+```bash
+streamlit run app.py
+```
+
+Open:
+
+```text
+http://localhost:8501
+```
+
+---
+
+## 📦 Core Dependencies
+
+```text
+streamlit
+pandas
+plotly
+streamlit-aggrid
+xlsxwriter
+openpyxl
+```
+
+---
+
+## 🗺️ Roadmap
+
+### Completed
+
+* [x] JSON ingestion
+* [x] Data cleaning and normalization
+* [x] Data-quality handling
+* [x] Operational KPI calculation
+* [x] Interactive filtering
+* [x] Plotly visualizations
+* [x] Interactive data tables
+* [x] Excel export
+
+### Next
+
+* [ ] Automated tests
+* [ ] Data-quality exception reporting
+* [ ] Training-duration analysis
+* [ ] Multi-file upload
+* [ ] Improved workload analytics
+* [ ] Database integration
+* [ ] Docker support
+* [ ] CI/CD with GitHub Actions
+
+---
+
+## ⚠️ Project Scope
+
+This is an **analytics portfolio project**, not a production aviation or regulatory system.
+
+It currently demonstrates:
+
+**JSON processing → data validation → structured datasets → analytics → dashboard → export**
+
+Production capabilities such as authentication, enterprise security, real-time integrations, regulatory submissions, and access control are outside the current scope.
+
+---
+
+## 💼 What This Project Demonstrates
+
+* Business problem solving
+* Python and Pandas
+* Data cleaning
+* JSON transformation
+* Relational data thinking
+* KPI design
+* Dashboard development
+* Data visualization
+* Excel automation
+* Operational analytics
+
+---
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE).
+
+---
+
+## 🔗 Connect
+
+<div align="center">
+
+### Sushank Sharma
+
+Business Analysis • Data Analytics • Product Support • Aviation Technology
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Sushank%20Sharma-0A66C2?logo=linkedin\&logoColor=white)](https://linkedin.com/in/sushank-sharma-itba)
+[![Portfolio](https://img.shields.io/badge/Portfolio-View%20Projects-000000?logo=vercel\&logoColor=white)](https://ss21portfolio.netlify.app)
+[![Email](https://img.shields.io/badge/Email-Contact-EA4335?logo=gmail\&logoColor=white)](mailto:sushanks07@gmail.com)
+
+<br>
+
+<sub>Built as a portfolio project for operational analytics and data transformation.</sub>
+
+</div>
